@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -14,14 +14,75 @@ import {
   UserRound,
   Navigation,
 } from "lucide-react";
-import { demoParcels } from "../../data/demoParcels";
+import api from "../../services/Api";
+
+const formatStatus = (status) =>
+  (status || "pending")
+    .split("_")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 
 const ParcelDetails = () => {
   const { trackingId } = useParams();
+  const [parcel, setParcel] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const parcel = demoParcels.find(
-    (item) => item.trackingId === trackingId
-  );
+  useEffect(() => {
+    setLoading(true);
+    api
+      .get(`/api/v1/parcels?search=${encodeURIComponent(trackingId)}`)
+      .then(async (res) => {
+        const list = res.data?.data || [];
+        const found = list.find(
+          (item) => item.tracking_number?.toUpperCase() === trackingId?.toUpperCase()
+        ) || list[0];
+        if (!found) {
+          setParcel(null);
+          return;
+        }
+        let historyList = [];
+        try {
+          const histRes = await api.get(`/api/v1/parcels/${found.id}/history`);
+          historyList = histRes.data || [];
+        } catch {
+          historyList = [];
+        }
+        setParcel({
+          trackingId: found.tracking_number,
+          bookingDate: found.created_at ? new Date(found.created_at).toLocaleDateString() : "",
+          status: formatStatus(found.delivery_status),
+          estimatedDelivery: found.delivery_status === "delivered" ? "Delivered" : "In Progress",
+          sender: found.sender_name,
+          senderPhone: found.sender_phone,
+          senderAddress: found.pickup_address || found.sender_address,
+          receiver: found.receiver_name,
+          receiverPhone: found.receiver_phone,
+          receiverAddress: found.delivery_address || found.receiver_address,
+          parcelType: formatStatus(found.parcel_type),
+          weight: `${found.parcel_weight} kg`,
+          deliveryType: found.cod_amount > 0 ? "Cash on Delivery" : "Standard",
+          deliveryCharge: found.delivery_charge,
+          codAmount: found.cod_amount || 0,
+          paymentStatus: formatStatus(found.payment_status),
+          history: historyList.map((h) => ({
+            status: formatStatus(h.status),
+            date: h.created_at ? new Date(h.created_at).toLocaleString() : "",
+            location: h.note || found.delivery_address,
+            completed: true,
+          })),
+        });
+      })
+      .catch(() => setParcel(null))
+      .finally(() => setLoading(false));
+  }, [trackingId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-5">
+        <p className="text-slate-500 font-medium">Loading parcel details...</p>
+      </div>
+    );
+  }
 
   if (!parcel) {
     return (

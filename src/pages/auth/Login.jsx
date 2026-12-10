@@ -42,7 +42,9 @@ const Login = () => {
         e.preventDefault();
 
         if (formData.password.length < 8) {
-            alert("Password must contain at least 8 characters.");
+            const msg = "Password must contain at least 8 characters.";
+            setErrorMsg(msg);
+            toast.error(msg);
             return;
         }
 

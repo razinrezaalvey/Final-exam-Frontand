@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import api from "../../services/Api";
 import {
     Package,
     Mail,
@@ -25,16 +27,15 @@ const ForgotPassword = () => {
         setLoading(true);
 
         try {
-
-
-            console.log("Password reset requested for:", email.trim());
-
-
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-
+            await api.post("/api/v1/auth/forgot-password", {
+                email: email.trim().toLowerCase(),
+            });
+            toast.success("Password reset instructions sent!");
             setSuccess(true);
-        } catch {
-            setError("Something went wrong. Please try again.");
+        } catch (err) {
+            const msg = err?.response?.data?.detail || "Something went wrong. Please try again.";
+            setError(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }

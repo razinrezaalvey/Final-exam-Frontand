@@ -60,17 +60,17 @@ const Signup = () => {
         e.preventDefault();
 
         if (formData.password.length < 8) {
-            alert("Password must contain at least 8 characters.");
+            toast.error("Password must contain at least 8 characters.");
             return;
         }
 
         if (passwordStrength < 4) {
-            alert("Please use a stronger password.");
+            toast.error("Please use a stronger password.");
             return;
         }
 
         if (formData.password !== formData.confirm_password) {
-            alert("Passwords do not match.");
+            toast.error("Passwords do not match.");
             return;
         }
 
