@@ -22,6 +22,7 @@ const Signup = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [errorMsg, setErrorMsg] = useState("");
 
     const [formData, setFormData] = useState({
         full_name: "",
@@ -58,19 +59,26 @@ const Signup = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setErrorMsg("");
 
         if (formData.password.length < 8) {
-            toast.error("Password must contain at least 8 characters.");
+            const msg = "Password must contain at least 8 characters.";
+            setErrorMsg(msg);
+            toast.error(msg);
             return;
         }
 
         if (passwordStrength < 4) {
-            toast.error("Please use a stronger password.");
+            const msg = "Password must include uppercase, lowercase, and a number.";
+            setErrorMsg(msg);
+            toast.error(msg);
             return;
         }
 
         if (formData.password !== formData.confirm_password) {
-            toast.error("Passwords do not match.");
+            const msg = "Passwords do not match.";
+            setErrorMsg(msg);
+            toast.error(msg);
             return;
         }
 
@@ -89,7 +97,13 @@ const Signup = () => {
             toast.success("Account created successfully! Please log in.");
             navigate("/login");
         } catch (error) {
-            const msg = error?.response?.data?.detail || "Registration failed. Please try again.";
+            const data = error?.response?.data;
+            const msg =
+                (typeof data?.detail === "string" && data.detail) ||
+                (Array.isArray(data?.detail) && data.detail[0]?.msg) ||
+                data?.message ||
+                "Registration failed. Please try again.";
+            setErrorMsg(msg);
             toast.error(msg);
         } finally {
             setLoading(false);
@@ -184,6 +198,11 @@ const Signup = () => {
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-5">
+                            {errorMsg && (
+                                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                                    {errorMsg}
+                                </div>
+                            )}
 
 
                             <div>
