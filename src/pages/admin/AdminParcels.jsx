@@ -299,13 +299,20 @@ const AdminParcels = () => {
     }
   };
 
-  const handleDelete = () => {
-    setParcels((prev) =>
-      prev.filter((parcel) => parcel.id !== deleteParcelId)
-    );
-
-    setDeleteParcelId(null);
-    toast.success("Parcel deleted successfully!");
+  const handleDelete = async () => {
+    const target = parcels.find((p) => p.id === deleteParcelId);
+    try {
+      if (target?.rawId) {
+        await api.delete(`/api/v1/parcels/${target.rawId}`);
+      }
+      setParcels((prev) =>
+        prev.filter((parcel) => parcel.id !== deleteParcelId)
+      );
+      setDeleteParcelId(null);
+      toast.success("Parcel deleted successfully!");
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || "Could not delete parcel");
+    }
   };
 
   const resetFilters = () => {
