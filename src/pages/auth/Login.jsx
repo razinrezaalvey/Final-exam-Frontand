@@ -70,9 +70,10 @@ const Login = () => {
         } catch (error) {
             const data = error?.response?.data;
             const msg =
+                data?.error?.details?.[0]?.message ||
+                data?.error?.message ||
                 (typeof data?.detail === "string" && data.detail) ||
                 data?.message ||
-                data?.error ||
                 "Invalid email or password.";
             setErrorMsg(msg);
             toast.error(msg);

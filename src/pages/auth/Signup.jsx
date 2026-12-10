@@ -99,6 +99,8 @@ const Signup = () => {
         } catch (error) {
             const data = error?.response?.data;
             const msg =
+                data?.error?.details?.[0]?.message ||
+                data?.error?.message ||
                 (typeof data?.detail === "string" && data.detail) ||
                 (Array.isArray(data?.detail) && data.detail[0]?.msg) ||
                 data?.message ||
