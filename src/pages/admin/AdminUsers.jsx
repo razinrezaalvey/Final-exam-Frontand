@@ -176,32 +176,41 @@ const AdminUsers = () => {
     });
   }, [users, search, statusFilter]);
 
-  const toggleStatus = (id) => {
+  const toggleStatus = async (id) => {
     const user = users.find((item) => item.id === id);
     if (!user) return;
 
     const newStatus = user.status === "Active" ? "Blocked" : "Active";
 
-    setUsers((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status: newStatus } : item
-      )
-    );
-
-    toast.success(
-      `${user.name} ${newStatus === "Active" ? "unblocked" : "blocked"} successfully`
-    );
+    try {
+      await api.put(`/api/v1/users/${id}`, { is_active: newStatus === "Active" });
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: newStatus } : item
+        )
+      );
+      toast.success(
+        `${user.name} ${newStatus === "Active" ? "unblocked" : "blocked"} successfully`
+      );
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || "Could not update user status");
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteUser) return;
 
-    setUsers((prev) => prev.filter((user) => user.id !== deleteUser.id));
-    toast.success("Customer deleted successfully");
-    setDeleteUser(null);
+    try {
+      await api.delete(`/api/v1/users/${deleteUser.id}`);
+      setUsers((prev) => prev.filter((user) => user.id !== deleteUser.id));
+      toast.success("Customer deleted successfully");
+      setDeleteUser(null);
 
-    if (selectedUser?.id === deleteUser.id) {
-      setSelectedUser(null);
+      if (selectedUser?.id === deleteUser.id) {
+        setSelectedUser(null);
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || "Could not delete user");
     }
   };
 

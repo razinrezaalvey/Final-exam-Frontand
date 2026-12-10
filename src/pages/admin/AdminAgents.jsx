@@ -195,36 +195,45 @@ const AdminAgents = () => {
     });
   }, [agents, search, statusFilter]);
 
-  const toggleStatus = (id) => {
+  const toggleStatus = async (id) => {
     const agent = agents.find((item) => item.id === id);
     if (!agent) return;
 
     const newStatus = agent.status === "Active" ? "Inactive" : "Active";
 
-    setAgents((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status: newStatus } : item
-      )
-    );
-
-    toast.success(
-      `${agent.name} is now ${newStatus.toLowerCase()}`
-    );
+    try {
+      await api.put(`/api/v1/users/${id}`, { is_active: newStatus === "Active" });
+      setAgents((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: newStatus } : item
+        )
+      );
+      toast.success(
+        `${agent.name} is now ${newStatus.toLowerCase()}`
+      );
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || "Could not update agent status");
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteAgent) return;
 
-    setAgents((prev) =>
-      prev.filter((agent) => agent.id !== deleteAgent.id)
-    );
+    try {
+      await api.delete(`/api/v1/users/${deleteAgent.id}`);
+      setAgents((prev) =>
+        prev.filter((agent) => agent.id !== deleteAgent.id)
+      );
 
-    if (selectedAgent?.id === deleteAgent.id) {
-      setSelectedAgent(null);
+      if (selectedAgent?.id === deleteAgent.id) {
+        setSelectedAgent(null);
+      }
+
+      toast.success("Delivery agent deleted successfully");
+      setDeleteAgent(null);
+    } catch (error) {
+      toast.error(error?.response?.data?.detail || "Could not delete agent");
     }
-
-    toast.success("Delivery agent deleted successfully");
-    setDeleteAgent(null);
   };
 
   return (
