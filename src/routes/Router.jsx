@@ -8,6 +8,7 @@ import Login from '../pages/auth/Login';
 import Signup from '../pages/auth/Signup';
 import ForgotPassword from '../pages/auth/ForgotPassword';
 import Services from '../pages/public/Services';
+import ProtectedRoute from '../components/ProtectedRoute';
 import CustomerDashboard from '../pages/customer/CustomerDashboard';
 import BookParcel from '../pages/customer/BookParcel';
 import MyParcels from '../pages/customer/MyParcels';
@@ -39,23 +40,38 @@ const router = createBrowserRouter([
       { path: 'login', element: <Login /> },
       { path: 'signup', element: <Signup /> },
       { path: 'forgot-password', element: <ForgotPassword /> },
-      { path: 'customer/dashboard', element: <CustomerDashboard /> },
-      { path: 'customer/book-parcel', element: <BookParcel /> },
-      { path: 'customer/parcels', element: <MyParcels /> },
-      { path: 'customer/parcels/:trackingId', element: <ParcelDetails /> },
-      { path: "customer/profile", element: <CustomerProfile /> },
-      { path: "customer/settings", element: <CustomerSettings /> },
-      { path: "agent/dashboard", element: <DeliveryDashboard /> },
-      { path: 'agent/tasks', element: <AgentTasks /> },
-      { path: "agent/earnings", element: <AgentEarnings /> },
-      { path: "agent/profile", element: <AgentProfile /> },
-      { path: "agent/settings", element: <AgentSettings /> },
-      { path: "admin/dashboard", element: <AdminDashboard /> },
-      { path: "admin/parcels", element: <AdminParcels /> },
-      { path: "admin/users", element: <AdminUsers /> },
-      { path: "admin/agents", element: <AdminAgents /> },
-      { path: "admin/reports", element: <AdminReports /> },
-      { path: "admin/settings", element: <AdminSettings /> },
+      {
+        element: <ProtectedRoute allowedRoles={['customer']} />,
+        children: [
+          { path: 'customer/dashboard', element: <CustomerDashboard /> },
+          { path: 'customer/book-parcel', element: <BookParcel /> },
+          { path: 'customer/parcels', element: <MyParcels /> },
+          { path: 'customer/parcels/:trackingId', element: <ParcelDetails /> },
+          { path: "customer/profile", element: <CustomerProfile /> },
+          { path: "customer/settings", element: <CustomerSettings /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute allowedRoles={['agent']} />,
+        children: [
+          { path: "agent/dashboard", element: <DeliveryDashboard /> },
+          { path: 'agent/tasks', element: <AgentTasks /> },
+          { path: "agent/earnings", element: <AgentEarnings /> },
+          { path: "agent/profile", element: <AgentProfile /> },
+          { path: "agent/settings", element: <AgentSettings /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute allowedRoles={['admin']} />,
+        children: [
+          { path: "admin/dashboard", element: <AdminDashboard /> },
+          { path: "admin/parcels", element: <AdminParcels /> },
+          { path: "admin/users", element: <AdminUsers /> },
+          { path: "admin/agents", element: <AdminAgents /> },
+          { path: "admin/reports", element: <AdminReports /> },
+          { path: "admin/settings", element: <AdminSettings /> },
+        ],
+      },
 
     ],
   },
