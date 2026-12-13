@@ -28,7 +28,6 @@ const Signup = () => {
         full_name: "",
         email: "",
         phone: "",
-        role: "customer",
         password: "",
         confirm_password: "",
     });
@@ -89,7 +88,6 @@ const Signup = () => {
                 full_name: formData.full_name.trim(),
                 email: formData.email.trim().toLowerCase(),
                 phone: formData.phone.trim(),
-                role: formData.role,
                 password: formData.password,
             };
 
@@ -276,52 +274,9 @@ const Signup = () => {
                             </div>
 
 
-                            <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                                    Account Type
-                                </label>
-
-                                <div className="grid grid-cols-2 gap-3">
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormData(prev => ({
-                                            ...prev,
-                                            role: "customer"
-                                        }))}
-                                        className={`flex items-center justify-center gap-2 py-3 rounded-xl border font-semibold text-sm transition ${
-                                            formData.role === "customer"
-                                                ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                                                : "border-gray-200 text-gray-500 hover:border-emerald-300"
-                                        }`}
-                                    >
-                                        <User size={18} />
-                                        Customer
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setFormData(prev => ({
-                                            ...prev,
-                                            role: "agent"
-                                        }))}
-                                        className={`flex items-center justify-center gap-2 py-3 rounded-xl border font-semibold text-sm transition ${
-                                            formData.role === "agent"
-                                                ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                                                : "border-gray-200 text-gray-500 hover:border-emerald-300"
-                                        }`}
-                                    >
-                                        <Truck size={18} />
-                                        Delivery Agent
-                                    </button>
-
-                                </div>
-
-                                <p className="text-xs text-gray-400 mt-2">
-                                    Agent accounts require admin approval before delivery assignments.
-                                </p>
-                            </div>
-
+                            <p className="text-xs text-gray-500">
+                                Customer accounts can be created here. Delivery Agent accounts are created by an administrator.
+                            </p>
 
                             <div>
                                 <label className="block text-sm font-semibold text-slate-700 mb-2">
