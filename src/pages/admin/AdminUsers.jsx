@@ -244,7 +244,11 @@ const AdminUsers = () => {
         setSelectedUser(null);
       }
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Could not delete user");
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not delete user"
+      );
     }
   };
 
