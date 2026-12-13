@@ -58,9 +58,9 @@ const Login = () => {
             };
 
             const res = await api.post("/api/v1/auth/login", payload);
-            const { access_token, user } = res.data.data;
+            const { access_token, refresh_token, user } = res.data.data;
 
-            login(user, access_token);
+            login(user, access_token, refresh_token);
             toast.success(`Welcome back, ${user.full_name}!`);
 
 
