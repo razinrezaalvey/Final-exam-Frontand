@@ -131,19 +131,29 @@ const initialParcels = [
 
 const statusOptions = [
   "Pending",
+  "Confirmed",
+  "Assigned",
   "Picked Up",
   "In Transit",
+  "Out For Delivery",
   "Delivered",
+  "Failed",
   "Cancelled",
+  "Returned",
 ];
 
 const StatusBadge = ({ status }) => {
   const styles = {
     Pending: "bg-amber-50 text-amber-700",
+    Confirmed: "bg-cyan-50 text-cyan-700",
+    Assigned: "bg-indigo-50 text-indigo-700",
     "Picked Up": "bg-purple-50 text-purple-700",
     "In Transit": "bg-blue-50 text-blue-700",
+    "Out For Delivery": "bg-sky-50 text-sky-700",
     Delivered: "bg-emerald-50 text-emerald-700",
+    Failed: "bg-rose-50 text-rose-700",
     Cancelled: "bg-red-50 text-red-700",
+    Returned: "bg-slate-100 text-slate-700",
   };
 
   return (
@@ -271,7 +281,11 @@ const AdminParcels = () => {
       setEditingParcel(null);
       toast.success("Parcel status updated!");
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Could not update parcel status");
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not update parcel status"
+      );
     }
   };
 
@@ -289,13 +303,22 @@ const AdminParcels = () => {
       setParcels((prev) =>
         prev.map((parcel) =>
           parcel.id === id
-            ? { ...parcel, agentId: Number(agentId), agent: agentObj?.name || `Agent #${agentId}` }
+            ? {
+                ...parcel,
+                agentId: Number(agentId),
+                agent: agentObj?.name || `Agent #${agentId}`,
+                status: "Assigned",
+              }
             : parcel
         )
       );
       toast.success("Delivery agent assigned!");
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Could not assign delivery agent");
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not assign delivery agent"
+      );
     }
   };
 
@@ -311,7 +334,11 @@ const AdminParcels = () => {
       setDeleteParcelId(null);
       toast.success("Parcel deleted successfully!");
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Could not delete parcel");
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not delete parcel"
+      );
     }
   };
 
