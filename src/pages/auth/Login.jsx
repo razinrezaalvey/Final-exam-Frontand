@@ -69,12 +69,13 @@ const Login = () => {
             else navigate("/customer/dashboard");
         } catch (error) {
             const data = error?.response?.data;
-            const msg =
-                data?.error?.details?.[0]?.message ||
-                data?.error?.message ||
-                (typeof data?.detail === "string" && data.detail) ||
-                data?.message ||
-                "Invalid email or password.";
+            const msg = !error?.response
+                ? "Unable to reach server. Please check your connection or server status."
+                : data?.error?.details?.[0]?.message ||
+                  data?.error?.message ||
+                  (typeof data?.detail === "string" && data.detail) ||
+                  data?.message ||
+                  "Invalid email or password.";
             setErrorMsg(msg);
             toast.error(msg);
         } finally {

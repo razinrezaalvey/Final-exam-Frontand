@@ -67,7 +67,11 @@ const Signup = () => {
             return;
         }
 
-        if (passwordStrength < 4) {
+        if (
+            !/[A-Z]/.test(formData.password) ||
+            !/[a-z]/.test(formData.password) ||
+            !/[0-9]/.test(formData.password)
+        ) {
             const msg = "Password must include uppercase, lowercase, and a number.";
             setErrorMsg(msg);
             toast.error(msg);
@@ -96,13 +100,14 @@ const Signup = () => {
             navigate("/login");
         } catch (error) {
             const data = error?.response?.data;
-            const msg =
-                data?.error?.details?.[0]?.message ||
-                data?.error?.message ||
-                (typeof data?.detail === "string" && data.detail) ||
-                (Array.isArray(data?.detail) && data.detail[0]?.msg) ||
-                data?.message ||
-                "Registration failed. Please try again.";
+            const msg = !error?.response
+                ? "Unable to reach server. Please check your connection or server status."
+                : data?.error?.details?.[0]?.message ||
+                  data?.error?.message ||
+                  (typeof data?.detail === "string" && data.detail) ||
+                  (Array.isArray(data?.detail) && data.detail[0]?.msg) ||
+                  data?.message ||
+                  "Registration failed. Please try again.";
             setErrorMsg(msg);
             toast.error(msg);
         } finally {
