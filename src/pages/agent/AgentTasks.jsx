@@ -82,7 +82,11 @@ const AgentTasks = () => {
       );
       toast.success(`Status updated to ${newStatus}`);
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Could not update status");
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not update status"
+      );
     }
   };
 
@@ -277,9 +281,13 @@ const AgentTasks = () => {
                         onChange={(e) => updateStatus(task.id, e.target.value)}
                         className="w-36 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-medium outline-none focus:border-emerald-500"
                       >
-                        <option value="Pending">Pending</option>
+                        <option value="Pending" disabled>Pending</option>
+                        <option value="Assigned" disabled>Assigned</option>
+                        <option value="Picked Up">Picked Up</option>
                         <option value="In Transit">In Transit</option>
+                        <option value="Out For Delivery">Out For Delivery</option>
                         <option value="Delivered">Delivered</option>
+                        <option value="Failed">Failed</option>
                       </select>
                     </td>
                   </tr>
@@ -342,9 +350,13 @@ const AgentTasks = () => {
                     onChange={(e) => updateStatus(task.id, e.target.value)}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm outline-none focus:border-emerald-500"
                   >
-                    <option value="Pending">Pending</option>
+                    <option value="Pending" disabled>Pending</option>
+                    <option value="Assigned" disabled>Assigned</option>
+                    <option value="Picked Up">Picked Up</option>
                     <option value="In Transit">In Transit</option>
+                    <option value="Out For Delivery">Out For Delivery</option>
                     <option value="Delivered">Delivered</option>
+                    <option value="Failed">Failed</option>
                   </select>
                 </div>
               </div>
