@@ -9,32 +9,49 @@ export const AuthProvider = ({ children }) => {
       const stored = localStorage.getItem('sc_user');
       return stored ? JSON.parse(stored) : null;
     } catch {
+      localStorage.removeItem('sc_user');
       return null;
     }
   });
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const token = localStorage.getItem('sc_token');
-    if (!token) return;
+
+    if (!token) {
+      setAuthLoading(false);
+      return () => { active = false; };
+    }
 
     api.get('/api/v1/users/me')
       .then((res) => {
-        if (res.data) {
-          localStorage.setItem('sc_user', JSON.stringify(res.data));
-          setUser(res.data);
+        if (!active) return;
+        const profile = res.data?.data ?? res.data;
+        if (profile && typeof profile === 'object') {
+          localStorage.setItem('sc_user', JSON.stringify(profile));
+          setUser(profile);
+        } else {
+          throw new Error('Invalid profile response');
         }
       })
-      .catch((err) => {
-        if (err?.response?.status === 401) {
-          localStorage.removeItem('sc_token');
-          localStorage.removeItem('sc_user');
-          setUser(null);
-        }
+      .catch(() => {
+        if (!active) return;
+        localStorage.removeItem('sc_token');
+        localStorage.removeItem('sc_refresh_token');
+        localStorage.removeItem('sc_user');
+        setUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
       });
+
+    return () => { active = false; };
   }, []);
 
-  const login = (userData, token) => {
-    localStorage.setItem('sc_token', token);
+  const login = (userData, accessToken, refreshToken = null) => {
+    localStorage.setItem('sc_token', accessToken);
+    if (refreshToken) localStorage.setItem('sc_refresh_token', refreshToken);
     localStorage.setItem('sc_user', JSON.stringify(userData));
     setUser(userData);
   };
@@ -46,6 +63,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem('sc_token');
+    localStorage.removeItem('sc_refresh_token');
     localStorage.removeItem('sc_user');
     setUser(null);
   };
@@ -56,6 +74,7 @@ export const AuthProvider = ({ children }) => {
     updateUser,
     login,
     logout,
+    authLoading,
     isAuthenticated: Boolean(user),
   };
 
