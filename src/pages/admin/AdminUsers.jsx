@@ -18,6 +18,7 @@ import {
   MoreVertical,
   CircleCheck,
   Ban,
+  Truck,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -106,6 +107,12 @@ const statusStyle = (status) =>
     ? "bg-emerald-50 text-emerald-700"
     : "bg-red-50 text-red-600";
 
+const roleStyle = (role) => {
+  if (role === "Admin") return "bg-purple-50 text-purple-700";
+  if (role === "Agent") return "bg-blue-50 text-blue-700";
+  return "bg-slate-100 text-slate-700";
+};
+
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
 
@@ -193,7 +200,34 @@ const AdminUsers = () => {
         `${user.name} ${newStatus === "Active" ? "unblocked" : "blocked"} successfully`
       );
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Could not update user status");
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not update user status"
+      );
+    }
+  };
+
+  const makeDeliveryAgent = async (user) => {
+    if (!user || user.role !== "Customer") return;
+
+    try {
+      await api.put(`/api/v1/users/${user.id}`, { role: "agent" });
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === user.id ? { ...item, role: "Agent" } : item
+        )
+      );
+      if (selectedUser?.id === user.id) {
+        setSelectedUser((prev) => (prev ? { ...prev, role: "Agent" } : prev));
+      }
+      toast.success(`${user.name} is now a Delivery Agent!`);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.error?.message ||
+          error?.response?.data?.detail ||
+          "Could not promote user to Delivery Agent"
+      );
     }
   };
 
@@ -319,7 +353,7 @@ const AdminUsers = () => {
                   <th className="px-6 py-4 font-semibold">Customer</th>
                   <th className="px-6 py-4 font-semibold">Contact</th>
                   <th className="px-6 py-4 font-semibold">Joined Date</th>
-                  <th className="px-6 py-4 font-semibold">Parcels</th>
+                  <th className="px-6 py-4 font-semibold">Role</th>
                   <th className="px-6 py-4 font-semibold">Status</th>
                   <th className="px-6 py-4 text-right font-semibold">
                     Actions
@@ -358,8 +392,12 @@ const AdminUsers = () => {
                     </td>
 
                     <td className="px-6 py-4">
-                      <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
-                        {user.totalParcels}
+                      <span
+                        className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold ${roleStyle(
+                          user.role
+                        )}`}
+                      >
+                        {user.role === "Agent" ? "Delivery Agent" : user.role}
                       </span>
                     </td>
 
@@ -376,6 +414,17 @@ const AdminUsers = () => {
 
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
+                        {user.role === "Customer" && (
+                          <button
+                            onClick={() => makeDeliveryAgent(user)}
+                            title="Make Delivery Agent"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                          >
+                            <Truck size={15} />
+                            Make Agent
+                          </button>
+                        )}
+
                         <button
                           onClick={() => setSelectedUser(user)}
                           title="View details"
@@ -467,14 +516,23 @@ const AdminUsers = () => {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400">Total Parcels</p>
+                    <p className="text-xs text-slate-400">Role</p>
                     <p className="mt-1 font-medium text-slate-700">
-                      {user.totalParcels}
+                      {user.role === "Agent" ? "Delivery Agent" : user.role}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3">
+                  {user.role === "Customer" && (
+                    <button
+                      onClick={() => makeDeliveryAgent(user)}
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      <Truck size={15} /> Make Agent
+                    </button>
+                  )}
+
                   <button
                     onClick={() => setSelectedUser(user)}
                     className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-100 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200"
